@@ -45,3 +45,5 @@ pdfs/
 # OS
 .DS_Store
 Thumbs.db
+*.ods
+*.zip

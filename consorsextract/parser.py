@@ -46,6 +46,10 @@ DATE_HEADER_RE = re.compile(r"^\s*Datum\s+(\d{2})\.(\d{2})\.(\d{2})\b")
 # A bare signed amount on its own (used to read the balance under a label)
 BARE_AMOUNT_RE = re.compile(r"^\s*(\d{1,3}(?:\.\d{3})*,\d{2})([+-])\s*$")
 
+# Everything from this line to the end of the page is legal boilerplate, and it
+# wraps over several continuation lines that look like ordinary detail text.
+FOOTER_START = "Hinweis f"
+
 # Lines that never belong to a transaction's purpose text (page footer boilerplate etc.)
 NOISE_PREFIXES = (
     "Consorsbank",
@@ -181,6 +185,8 @@ def parse_statement(text, year, source_file):
         while j < n:
             nxt = lines[j]
             if TXN_RE.match(nxt) or CHECKPOINT_RE.match(nxt.strip()):
+                break
+            if nxt.strip().startswith(FOOTER_START):
                 break
             party = PARTY_RE.search(nxt)
             if party:
